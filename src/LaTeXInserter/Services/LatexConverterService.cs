@@ -453,7 +453,7 @@ public sealed class LatexConverterService : ILatexConverterService
             // \sqrt → √). A combining mark attaches to a base char and renders
             // consistently only when it follows that base — so it is placed
             // after the first char of the leaf: a single-char leaf gets
-            // x̄ / â / 𝛼⃗, a multi-char leaf gets x̄² / âb (mark on the first
+            // x̄ / â / α⃗, a multi-char leaf gets x̄² / âb (mark on the first
             // char, rest follows — matches x\hat^2). A non-combining glyph
             // (√ and similar symbols) prefixes the whole leaf.
             if (_commands.TryGetValue(cmd, out var cmdResult))
@@ -495,7 +495,7 @@ public sealed class LatexConverterService : ILatexConverterService
     /// Combining marks (diacriticals, combining arrows/overlines — including
     /// those categorized as ModifierSymbol like <c>\vec</c> U+20D7) attach to
     /// the first base char and follow it, so they render with a real anchor in
-    /// every font: single-char leaf → <c>x̄</c>/<c>â</c>/<c>𝛼⃗</c>, multi-char
+    /// every font: single-char leaf → <c>x̄</c>/<c>â</c>/<c>α⃗</c>, multi-char
     /// leaf → <c>x̄²</c>/<c>âb</c> (mark on the first char, rest follows,
     /// matching <c>x\bar^2</c>). A non-combining glyph (e.g. <c>\sqrt</c> → √)
     /// prefixes the whole leaf (<c>√x²</c>).
@@ -506,7 +506,7 @@ public sealed class LatexConverterService : ILatexConverterService
         if (!IsCombiningGlyph(modifier)) return modifier + leaf;
 
         // First base char's length, accounting for a UTF-16 surrogate pair
-        // (e.g. math-italic 𝛼 = two chars): the mark must follow the full pair.
+        // (e.g. math-bold 𝛂 = two chars): the mark must follow the full pair.
         var firstLen = leaf.Length >= 2 && char.IsSurrogatePair(leaf[0], leaf[1]) ? 2 : 1;
 
         // Single base char → suffix (x̄, â, 𝛼⃗).

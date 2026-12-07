@@ -8,7 +8,8 @@ public sealed record AppSettings(
     int InputFontSize = 16,
     int PreviewFontSize = 20,
     string AccentColor = "#404040",
-    bool AutocompleteEnabled = true
+    bool AutocompleteEnabled = true,
+    int MappingMigrationVersion = 0
 )
 {
     public static AppSettings Default => new()

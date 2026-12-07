@@ -22,6 +22,9 @@ internal static class Program
         ConfigureServices(services);
         var serviceProvider = services.BuildServiceProvider();
 
+        // Migrate legacy italic custom mappings before any service loads Commands/custom_mappings.txt.
+        serviceProvider.GetRequiredService<IMappingMigrationService>().MigrateIfNeeded();
+
         App.SetServiceProvider(serviceProvider);
 
         BuildAvaloniaApp()
@@ -32,6 +35,7 @@ internal static class Program
     {
         services.AddSingleton<IAppDataPathProvider, DefaultAppDataPathProvider>();
         services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<IMappingMigrationService, MappingMigrationService>();
         services.AddSingleton<ILatexConverterService, LatexConverterService>();
         services.AddSingleton<IAccentColorModule, AccentColorModule>();
 

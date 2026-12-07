@@ -83,4 +83,18 @@ public class SettingsServiceTests : IDisposable
         var settings = svc.Load();
         Assert.Equal(AppSettings.Default.Hotkey, settings.Hotkey);
     }
+
+    [Fact]
+    public void LegacySettingsWithoutMigrationVersionDefaultsToZero()
+    {
+        Directory.CreateDirectory(_appDataPath);
+        File.WriteAllText(_settingsPath,
+            """{"Hotkey":{"Modifiers":"Control, Alt","TriggerKey":"VcK"},"StartOnStartup":true,"InputFontSize":18,"PreviewFontSize":22,"AccentColor":"#3B82F6","AutocompleteEnabled":false}""");
+        var svc = CreateSut();
+        var settings = svc.Load();
+        Assert.Equal(KeyCode.VcK, settings.Hotkey.TriggerKey);
+        Assert.True(settings.StartOnStartup);
+        Assert.Equal(18, settings.InputFontSize);
+        Assert.Equal(0, settings.MappingMigrationVersion);
+    }
 }

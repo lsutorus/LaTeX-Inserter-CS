@@ -16,7 +16,7 @@ public class LatexConverterServiceTests
     }
 
     [Fact]
-    public void SimpleCommand() => Assert.Equal("\U0001D6FC", CreateService().Convert(@"\alpha"));
+    public void SimpleCommand() => Assert.Equal("α", CreateService().Convert(@"\alpha"));
 
     [Fact]
     public void PlainText() => Assert.Equal("hello", CreateService().Convert("hello"));
@@ -25,8 +25,8 @@ public class LatexConverterServiceTests
     public void MixedTextAndCommand()
     {
         var result = CreateService().Convert(@"x = \alpha + \beta");
-        Assert.Contains("\U0001D6FC", result); // math italic alpha
-        Assert.Contains("\U0001D6FD", result); // math italic beta
+        Assert.Contains("α", result); // standard Greek alpha (U+03B1)
+        Assert.Contains("β", result); // standard Greek beta (U+03B2)
     }
 
     [Fact]
@@ -109,9 +109,67 @@ public class LatexConverterServiceTests
     [Fact]
     public void BraceGroupCombiningMark_SurrogateBase_Suffix()
     {
-        // \bar{\alpha} → 𝛼̄ : leaf resolves to math-italic alpha (a UTF-16
+        // \bar{\mathbf{A}} → 𝐀̄ : leaf resolves to math-bold A (a UTF-16
         // surrogate pair); the mark must follow the full pair, not split it.
-        Assert.Equal("\U0001D6FC̄", CreateService().Convert(@"\bar{\alpha}"));
+        Assert.Equal("\U0001D400\u0304", CreateService().Convert(@"\bar{\mathbf{A}}"));
+    }
+
+    [Fact]
+    public void BraceGroupCombiningMark_GreekBase_Suffix()
+    {
+        // \bar{\alpha} → ᾱ : standard Greek alpha followed by combining macron.
+        Assert.Equal("ᾱ", CreateService().Convert(@"\bar{\alpha}"));
+    }
+
+    [Theory]
+    [InlineData(@"\Gamma", "\u0393")]
+    [InlineData(@"\Delta", "\u0394")]
+    [InlineData(@"\Theta", "\u0398")]
+    [InlineData(@"\Lambda", "\u039B")]
+    [InlineData(@"\Xi", "\u039E")]
+    [InlineData(@"\Pi", "\u03A0")]
+    [InlineData(@"\Sigma", "\u03A3")]
+    [InlineData(@"\Upsilon", "\u03A5")]
+    [InlineData(@"\Phi", "\u03A6")]
+    [InlineData(@"\Psi", "\u03A8")]
+    [InlineData(@"\Omega", "\u03A9")]
+    [InlineData(@"\alpha", "\u03B1")]
+    [InlineData(@"\beta", "\u03B2")]
+    [InlineData(@"\gamma", "\u03B3")]
+    [InlineData(@"\delta", "\u03B4")]
+    [InlineData(@"\varepsilon", "\u03B5")]
+    [InlineData(@"\zeta", "\u03B6")]
+    [InlineData(@"\eta", "\u03B7")]
+    [InlineData(@"\theta", "\u03B8")]
+    [InlineData(@"\iota", "\u03B9")]
+    [InlineData(@"\kappa", "\u03BA")]
+    [InlineData(@"\lambda", "\u03BB")]
+    [InlineData(@"\mu", "\u03BC")]
+    [InlineData(@"\nu", "\u03BD")]
+    [InlineData(@"\xi", "\u03BE")]
+    [InlineData(@"\pi", "\u03C0")]
+    [InlineData(@"\rho", "\u03C1")]
+    [InlineData(@"\varsigma", "\u03C2")]
+    [InlineData(@"\sigma", "\u03C3")]
+    [InlineData(@"\tau", "\u03C4")]
+    [InlineData(@"\upsilon", "\u03C5")]
+    [InlineData(@"\varphi", "\u03C6")]
+    [InlineData(@"\chi", "\u03C7")]
+    [InlineData(@"\psi", "\u03C8")]
+    [InlineData(@"\omega", "\u03C9")]
+    [InlineData(@"\vartheta", "\u03D1")]
+    [InlineData(@"\phi", "\u03D5")]
+    [InlineData(@"\varpi", "\u03D6")]
+    [InlineData(@"\varkappa", "\u03F0")]
+    [InlineData(@"\varrho", "\u03F1")]
+    [InlineData(@"\epsilon", "\u03F5")]
+    [InlineData(@"\imath", "\u0131")]
+    [InlineData(@"\jmath", "\u0237")]
+    public void OverhauledGreekAndDotlessCommands_ConvertToStandardNonItalicUnicode(string latex, string expected)
+    {
+        var result = CreateService().Convert(latex);
+        Assert.Equal(expected, result);
+        Assert.Equal(1, result.Length); // BMP single UTF-16 char, not surrogate Mathematical Alphanumeric Symbols
     }
 
     [Fact]
